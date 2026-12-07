@@ -489,7 +489,7 @@
   "experience": [],
   "patents": [],
   "metrics": {
-    "citations": "1592",
+    "citations": "1599",
     "hIndex": "18",
     "i10Index": "20"
   },
@@ -863,8 +863,8 @@
   "patentIndex": "patents/index.json",
   "metricsSync": {
     "status": "success",
-    "attemptedAt": "2026-12-03T01:44:39+00:00",
-    "succeededAt": "2026-12-03T01:44:39+00:00",
+    "attemptedAt": "2026-12-07T01:12:04+00:00",
+    "succeededAt": "2026-12-07T01:12:04+00:00",
     "source": "google-scholar",
     "error": ""
   }
