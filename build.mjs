@@ -8,8 +8,13 @@ const optionalJson=(f,fallback)=>fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'
 const index=optionalJson('patents/index.json',{files:[]});
 const patents=index.files.filter(f=>fs.existsSync(f)).map(f=>JSON.parse(fs.readFileSync(f,'utf8')));
 const papers=optionalJson('publications/index.json',{files:[]}).files.filter(f=>fs.existsSync(f)).map(f=>JSON.parse(fs.readFileSync(f,'utf8'))).filter(p=>p.hidden!==true);
-context.patents=patents;
-const rows=[...papers,...vm.runInContext("patents.filter(p=>p.status!=='excluded').flatMap(patentDisplayRecords)",context)];
+context.patents = patents;
+context.scholarPatents = profile.originalScholarPatents || [];
+const patentRecords = vm.runInContext(
+ "patents.filter(patent => patent.status !== 'excluded').flatMap(patent => patentDisplayRecords(patent, scholarPatents))",
+ context,
+);
+const rows = [...papers, ...patentRecords];
 context.rows=rows;
 const markup=vm.runInContext('rows.sort(dateOrder).map(recordMarkup).join("")',context);
 let html=fs.readFileSync('index.html','utf8');
@@ -24,7 +29,14 @@ if(!html.includes('<!-- RECORDS:START -->'))html=html.replace(/<div id="publicat
 html=html.replace(/<!-- RECORDS:START -->[\s\S]*?<!-- RECORDS:END -->/,'<!-- RECORDS:START -->'+markup+'<!-- RECORDS:END -->');
 
 const patentTotal = vm.runInContext('new Set(rows.filter(row => row.type === "patent").flatMap(patent => patentApplications(patent).map(application => application.key))).size', context);
-for (const [id, count] of [['record-count',papers.length+patentTotal],['all-n',papers.length+patentTotal],['paper-n',papers.length],['patent-n',patentTotal]]) {
+const scholarTotal = vm.runInContext('scholarSourceCount(rows)', context);
+for (const [id, count] of [
+ ['record-count', papers.length + patentTotal],
+ ['all-n', papers.length + patentTotal],
+ ['paper-n', papers.length],
+ ['scholar-n', scholarTotal],
+ ['patent-n', patentTotal],
+]) {
  html = html.replace(new RegExp(`(id="${id}">)[^<]*`), (_, prefix) => prefix + count);
 }
 const categorySummaries = vm.runInContext('PATENT_CATEGORIES.map(category => patentRegionSummary(rows.filter(row => row.type === "patent" && row.category === category)))', context);

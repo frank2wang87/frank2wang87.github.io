@@ -1,5 +1,6 @@
 'use strict';
-let profile,activeType=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='patents'?'patent':'all',activeCategory='all';
+const initialView = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('view');
+let profile, activeType = initialView === 'scholar' ? 'scholar' : initialView === 'patents' ? 'patent' : 'all', activeCategory = 'all';
 const $=id=>document.getElementById(id);
 const visibleRecords=()=>profile.publications.filter(p=>p.type!=='patent'||p.status!=='excluded');
 function chooseType(type){activeType=type;if(type!=='patent')activeCategory='all';document.querySelectorAll('[data-type]').forEach(b=>{b.classList.toggle('active',b.dataset.type===type);b.setAttribute('aria-pressed',b.dataset.type===type?'true':'false');});render();}
@@ -7,12 +8,23 @@ function chooseCategory(category){activeCategory=category;chooseType('patent');}
 function render(){
  if(!profile)return;
  const query=$('search').value.trim().toLowerCase(),year=$('year').value,sort=$('sort').value,status=$('patent-status').value;
- const rows=visibleRecords().filter(p=>(activeType==='all'||p.type===activeType)&&(year==='all'||(p.year||'unknown')===year)&&(p.type!=='patent'||status==='all'||p.status===status)&&(p.type!=='patent'||activeCategory==='all'||p.category===activeCategory)&&(!query||recordSearchText(p).includes(query)));
+ const scholarView = activeType === 'scholar';
+ const rows = visibleRecords().filter(record => {
+  const matchesType = scholarView ? scholarSources(record).length > 0 : activeType === 'all' || record.type === activeType;
+  const matchesYear = year === 'all' || (record.year || 'unknown') === year;
+  const matchesPatentFilters = scholarView || record.type !== 'patent' ||
+   ((status === 'all' || record.status === status) && (activeCategory === 'all' || record.category === activeCategory));
+  const matchesQuery = !query || recordSearchText(record).includes(query);
+  return matchesType && matchesYear && matchesPatentFilters && matchesQuery;
+ });
  rows.sort(sort==='citations'?(a,b)=>citationNumber(b)-citationNumber(a)||dateOrder(a,b):sort==='title'?titleOrder:dateOrder);
- $('result-count').textContent=researchCount(rows);
+ const resultCount = researchCount(rows);
+ $('result-count').textContent = scholarView
+  ? [`${scholarSourceCount(rows)} 条 Scholar 来源`, resultCount].filter(Boolean).join(' · ')
+  : resultCount;
  $('publication-list').innerHTML=rows.length?(activeType==='patent'&&activeCategory==='all'?PATENT_CATEGORIES.map(category=>{const group=rows.filter(p=>p.category===category);return group.length?`<section class="patent-category-section"><h3 class="patent-category-heading">${escapeHtml(category)}<span>${patentRegionSummary(group)}</span></h3>${group.map(recordMarkup).join('')}</section>`:'';}).join(''):rows.map(recordMarkup).join('')):'<p class="empty">没有找到匹配的记录。试试其他关键词、状态或年份。</p>';
- $('patent-status-wrap').hidden=activeType==='paper';
- $('category-filters').hidden=activeType==='paper';
+ $('patent-status-wrap').hidden = activeType === 'paper' || scholarView;
+ $('category-filters').hidden = activeType === 'paper' || scholarView;
  document.querySelectorAll('[data-category]').forEach(b=>{b.classList.toggle('active',b.dataset.category===activeCategory);b.setAttribute('aria-pressed',String(b.dataset.category===activeCategory));});
 }
 const dataRevision=Date.now().toString(36);
@@ -35,13 +47,18 @@ async function loadRecords(){
  if(!paperFiles.every(f=>/^publications\/paper-\d+\.json$/.test(f)))throw Error('Invalid paper index');
  const papers=(await Promise.all(paperFiles.map(f=>readJson(f,true)))).filter(Boolean).filter(p=>p.hidden!==true);
  if(patents.some(p=>!p.id||!Array.isArray(p.members)||typeof p.title!=='string'))throw Error('Invalid patent data');
- p.publications=[...papers,...patents.filter(p=>p.status!=='excluded').flatMap(patentDisplayRecords)];profile=p;
+ const scholarPatents = p.originalScholarPatents || [];
+ const patentRecords = patents.filter(patent => patent.status !== 'excluded')
+  .flatMap(patent => patentDisplayRecords(patent, scholarPatents));
+ p.publications = [...papers, ...patentRecords];
+ profile = p;
  if(!p.metrics){const n=$('scholar-metrics');if(n)n.hidden=true;}
  const rows=visibleRecords();$('record-count').textContent=rows.length;$('citation-count').textContent=Number(p.metrics?.citations||0).toLocaleString('en-US');$('h-index').textContent=p.metrics?.hIndex||'—';
  const patentTotal = new Set(rows.filter(row=>row.type==='patent').flatMap(row=>patentApplications(row).map(application=>application.key))).size;
  const paperTotal = rows.filter(row=>row.type==='paper').length;
  $('patent-n').textContent = patentTotal;
  $('paper-n').textContent = paperTotal;
+ $('scholar-n').textContent = scholarSourceCount(rows);
  $('all-n').textContent = paperTotal + patentTotal;
  $('record-count').textContent = paperTotal + patentTotal;
  for(const [i,category] of PATENT_CATEGORIES.entries())$('category-count-'+i).textContent=patentRegionSummary(rows.filter(r=>r.type==='patent'&&r.category===category));

@@ -516,7 +516,8 @@
       },
       "url": "https://patents.google.com/patent/US20180267784A1/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US15988225"
     },
     {
       "id": "QIy6O2EAAAAJ:dhFuZR0502QC",
@@ -535,7 +536,8 @@
         "学术搜索中的文章": "Image enhancement method and apparatus * T Wang, X Wang, F Song - US Patent App. 17/687,374, 2022 被引用次数：4 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US17687374"
     },
     {
       "id": "QIy6O2EAAAAJ:_FxGoFyzp5QC",
@@ -557,7 +559,8 @@
       },
       "url": "https://patents.google.com/patent/US9317481B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US14117375"
     },
     {
       "id": "QIy6O2EAAAAJ:ufrVoPGSRksC",
@@ -577,7 +580,8 @@
         "学术搜索中的文章": "Parallel bit reversal devices and methods * S Xie, D Wang, J Hao, T Wang, L Yin - US Patent App. 14/118,452, 2014 被引用次数：4 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US14118452"
     },
     {
       "id": "QIy6O2EAAAAJ:HDshCWvjkbEC",
@@ -619,7 +623,8 @@
         "学术搜索中的文章": "Image processing method and apparatus and computer program product for the same * VV SMIRNOV, Y Yan, T Wang, X ZOU - US Patent 12,056,793, 2024 被引用次数：1 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US17556421"
     },
     {
       "id": "QIy6O2EAAAAJ:7PzlFSSx8tAC",
@@ -639,7 +644,8 @@
         "学术搜索中的文章": "Memory access system and method * F Song, G Zhang, T Wang - US Patent 10,901,640, 2021 被引用次数：1 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US15827746"
     },
     {
       "id": "QIy6O2EAAAAJ:UebtZRa9Y70C",
@@ -661,7 +667,8 @@
       },
       "url": "https://patents.google.com/patent/US10901640B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US15827746"
     },
     {
       "id": "QIy6O2EAAAAJ:eQOLeE2rZwMC",
@@ -702,7 +709,8 @@
       },
       "url": "https://patents.google.com/patent/US9262378B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US14117192"
     },
     {
       "id": "QIy6O2EAAAAJ:TQgYirikUcIC",
@@ -720,7 +728,8 @@
         "专利申请号": "17462176"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US17462176"
     },
     {
       "id": "QIy6O2EAAAAJ:hC7cP41nSMkC",
@@ -739,7 +748,8 @@
       "url": "https://www.research.ed.ac.uk/en/publications/image-processor-and-method/",
       "type": "patent",
       "metadataTruncated": false,
-      "classificationSource": "https://www.research.ed.ac.uk/en/publications/image-processor-and-method/"
+      "classificationSource": "https://www.research.ed.ac.uk/en/publications/image-processor-and-method/",
+      "applicationKey": "US:US17030038"
     },
     {
       "id": "QIy6O2EAAAAJ:ULOm3_A8WrAC",
@@ -757,7 +767,8 @@
         "学术搜索中的文章": "Image denoising method and apparatus * F Song, L Liu, T Wang - US Patent App. 17/462,176, 2021 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US17462176"
     },
     {
       "id": "QIy6O2EAAAAJ:MXK_kJrjxJIC",
@@ -775,7 +786,8 @@
         "学术搜索中的文章": "Image processor and method * G SLABAUGH, Y Yan, F Song, G Chen, J LI, T Wang… - US Patent App. 17/030,038, 2021 相关文章 所有 2 个版本"
       },
       "type": "patent",
-      "metadataTruncated": true
+      "metadataTruncated": true,
+      "applicationKey": "US:US17030038"
     },
     {
       "id": "QIy6O2EAAAAJ:Se3iqnhoufwC",
@@ -795,7 +807,8 @@
       },
       "url": "https://patents.google.com/patent/US20200073665A1/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US16677816"
     },
     {
       "id": "QIy6O2EAAAAJ:LkGwnXOMwfcC",
@@ -816,7 +829,8 @@
       },
       "url": "https://patents.google.com/patent/US9966932B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US14785359"
     },
     {
       "id": "QIy6O2EAAAAJ:hqOjcs7Dif8C",
@@ -836,7 +850,8 @@
       },
       "url": "https://patents.google.com/patent/US10740657B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US15964045"
     },
     {
       "id": "QIy6O2EAAAAJ:YsMSGLbcyi4C",
@@ -857,7 +872,8 @@
       },
       "url": "https://patents.google.com/patent/US9176929B2/en",
       "type": "patent",
-      "metadataTruncated": false
+      "metadataTruncated": false,
+      "applicationKey": "US:US14118611"
     }
   ],
   "patentIndex": "patents/index.json",

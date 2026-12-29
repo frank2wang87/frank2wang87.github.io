@@ -29,7 +29,16 @@ function researchCount(rows) {
  return [papers ? `论文 ${papers} 篇` : '',patents.length ? `专利 ${patentRegionSummary(patents)}` : ''].filter(Boolean).join(' · ');
 }
 
-function patentDisplayRecords(patent) {
+function scholarSources(record) {
+ if (record.type === 'patent') return record.scholarEntries || [];
+ return record.scholarUrl ? [record] : [];
+}
+
+function scholarSourceCount(records) {
+ return records.reduce((count, record) => count + scholarSources(record).length, 0);
+}
+
+function patentDisplayRecords(patent, scholarPatents = []) {
  return patentApplications(patent).map(application => {
   const members = application.members;
   const representative = members.find(m => !m.superseded && /B\d*$/.test(m.publication)) || members.find(m => !m.superseded) || members[0];
@@ -44,14 +53,21 @@ function patentDisplayRecords(patent) {
    dateBasis:'申请日', status:representative.status === 'Active' ? 'active' : representative.status === 'Pending' ? 'pending' : 'inactive',
    statusLabel:representative.statusLabel || representative.status || '状态未列出',
    publication:representative.publication, venue:representative.publication, url:representative.sourceUrl || patent.url,
-   checkedAt:representative.checkedAt || patent.checkedAt, members};
+   checkedAt:representative.checkedAt || patent.checkedAt, members,
+   scholarEntries:scholarPatents.filter(entry => entry.applicationKey === application.key && entry.scholarUrl)};
  });
 }
 
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=s=>{try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:'#';}catch{return '#';}};
 const citationNumber=p=>parseInt(p.citations,10)||0;
-const recordSearchText=p=>[p.title,p.familyTitle,p.authors,p.venue,p.year,p.category,p.publication,...(p.type==='patent'?patentApplications(p).map(application=>PATENT_REGION_NAMES[application.region]||application.region):[]),...(p.members||[]).map(m=>[m.publication,m.application,m.title,...(m.inventors||[]),...(m.assignees||[])].join(' ')),p.type==='paper'?JSON.stringify(p.details||{}):''].filter(Boolean).join(' ').toLowerCase();
+const recordSearchText = p => [
+ p.title, p.familyTitle, p.authors, p.venue, p.year, p.category, p.publication,
+ ...(p.type === 'patent' ? patentApplications(p).map(application => PATENT_REGION_NAMES[application.region] || application.region) : []),
+ ...(p.members || []).map(m => [m.publication, m.application, m.title, ...(m.inventors || []), ...(m.assignees || [])].join(' ')),
+ ...(p.scholarEntries || []).map(entry => entry.title),
+ p.type === 'paper' ? JSON.stringify(p.details || {}) : '',
+].filter(Boolean).join(' ').toLowerCase();
 const recordDate=p=>p.applicationDate||p.year||'';
 const applicationOrder=(a,b)=>(a.region==='CN'?0:1)-(b.region==='CN'?0:1)||(a.region||'').localeCompare(b.region||'')||(a.application||'').localeCompare(b.application||'');
 const titleOrder=(a,b)=>(a.familyTitle||a.title).localeCompare(b.familyTitle||b.title)||(a.familyId||a.id||'').localeCompare(b.familyId||b.id||'')||applicationOrder(a,b);
@@ -60,8 +76,14 @@ const external=(url,label,cls='')=>`<a class="${cls}" href="${escapeHtml(safeUrl
 function recordMarkup(p){
  const authors=escapeHtml(p.authors).replace(/\bT Wang\b|\bTao Wang\b|\bWang Tao\b|汪涛/g,'<strong>$&</strong>');
  if(p.type==='patent'){
-  const members=p.members||[];
-  return `<article class="publication patent-record" id="${escapeHtml(p.id)}" data-family="${escapeHtml(p.familyId)}" data-region="${escapeHtml(p.region)}"><div class="pub-year">${escapeHtml(p.year||'—')}<small>${escapeHtml((p.applicationDate||'').slice(5))}</small></div><div><h3>${external(p.url,escapeHtml(p.title))}</h3><p class="authors">发明人：${authors}</p><p class="venue">${escapeHtml((p.applicants||[]).join('；'))}</p><div class="patent-meta"><span class="status-badge ${p.status==='active'?'status-active':'status-pending'}">${escapeHtml(p.statusLabel.replace(/（来源[^）]*）/g,''))}</span><span class="region-badge">${p.region==='CN'?'国内':'海外'} · ${escapeHtml(PATENT_REGION_NAMES[p.region] || p.region)}</span>${p.category?`<span class="category-badge">${escapeHtml(p.category)}</span>`:''}<span>${escapeHtml(p.dateBasis)}：${escapeHtml(p.applicationDate)}</span></div><p class="venue">申请号：${escapeHtml(p.application)}</p><div class="pub-bottom">${members.map(member=>external(member.sourceUrl,escapeHtml(member.publication)+' ↗')).join(' · ')}</div></div><div class="pub-arrow">${external(p.url,'↗')}</div></article>`;
+  const publicationLinks = (p.members || []).map(member => external(member.sourceUrl, escapeHtml(member.publication) + ' ↗'));
+  const scholarLinks = scholarSources(p).map(entry => {
+   const title = entry.title.toLowerCase() === p.title.toLowerCase() ? '' : entry.title;
+   const label = ['Scholar', entry.year, title].filter(Boolean).join(' · ');
+   return external(entry.scholarUrl, escapeHtml(label) + ' ↗');
+  });
+  const sources = [...publicationLinks, ...scholarLinks].join(' · ');
+  return `<article class="publication patent-record" id="${escapeHtml(p.id)}" data-family="${escapeHtml(p.familyId)}" data-region="${escapeHtml(p.region)}"><div class="pub-year">${escapeHtml(p.year||'—')}<small>${escapeHtml((p.applicationDate||'').slice(5))}</small></div><div><h3>${external(p.url,escapeHtml(p.title))}</h3><p class="authors">发明人：${authors}</p><p class="venue">${escapeHtml((p.applicants||[]).join('；'))}</p><div class="patent-meta"><span class="status-badge ${p.status==='active'?'status-active':'status-pending'}">${escapeHtml(p.statusLabel.replace(/（来源[^）]*）/g,''))}</span><span class="region-badge">${p.region==='CN'?'国内':'海外'} · ${escapeHtml(PATENT_REGION_NAMES[p.region] || p.region)}</span>${p.category?`<span class="category-badge">${escapeHtml(p.category)}</span>`:''}<span>${escapeHtml(p.dateBasis)}：${escapeHtml(p.applicationDate)}</span></div><p class="venue">申请号：${escapeHtml(p.application)}</p><div class="pub-bottom">${sources}</div></div><div class="pub-arrow">${external(p.url,'↗')}</div></article>`;
  }
  const details=p.details||{};
  const publicationName = ['研讨会论文','会议','Conference','Booktitle','期刊','Journal','图书','Book','来源','Source']
