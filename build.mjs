@@ -33,7 +33,6 @@ const scholarTotal = vm.runInContext('scholarSourceCount(rows)', context);
 for (const [id, count] of [
  ['record-count', papers.length + patentTotal],
  ['all-n', papers.length + patentTotal],
- ['paper-n', papers.length],
  ['scholar-n', scholarTotal],
  ['patent-n', patentTotal],
 ]) {

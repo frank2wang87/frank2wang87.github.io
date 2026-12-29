@@ -23,8 +23,8 @@ function render(){
   ? [`${scholarSourceCount(rows)} 条 Scholar 来源`, resultCount].filter(Boolean).join(' · ')
   : resultCount;
  $('publication-list').innerHTML=rows.length?(activeType==='patent'&&activeCategory==='all'?PATENT_CATEGORIES.map(category=>{const group=rows.filter(p=>p.category===category);return group.length?`<section class="patent-category-section"><h3 class="patent-category-heading">${escapeHtml(category)}<span>${patentRegionSummary(group)}</span></h3>${group.map(recordMarkup).join('')}</section>`:'';}).join(''):rows.map(recordMarkup).join('')):'<p class="empty">没有找到匹配的记录。试试其他关键词、状态或年份。</p>';
- $('patent-status-wrap').hidden = activeType === 'paper' || scholarView;
- $('category-filters').hidden = activeType === 'paper' || scholarView;
+ $('patent-status-wrap').hidden = scholarView;
+ $('category-filters').hidden = scholarView;
  document.querySelectorAll('[data-category]').forEach(b=>{b.classList.toggle('active',b.dataset.category===activeCategory);b.setAttribute('aria-pressed',String(b.dataset.category===activeCategory));});
 }
 const dataRevision=Date.now().toString(36);
@@ -57,7 +57,6 @@ async function loadRecords(){
  const patentTotal = new Set(rows.filter(row=>row.type==='patent').flatMap(row=>patentApplications(row).map(application=>application.key))).size;
  const paperTotal = rows.filter(row=>row.type==='paper').length;
  $('patent-n').textContent = patentTotal;
- $('paper-n').textContent = paperTotal;
  $('scholar-n').textContent = scholarSourceCount(rows);
  $('all-n').textContent = paperTotal + patentTotal;
  $('record-count').textContent = paperTotal + patentTotal;
